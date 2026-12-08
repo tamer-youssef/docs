@@ -1,0 +1,75 @@
+---
+title: "Create products"
+description: "Create one or more products (SKUs) in your account."
+api: "POST https://api.flextock.com/external-integration/create-products/"
+playground: "none"
+---
+
+## Body
+
+<ParamField body="products" type="object[]" required>
+  The products to create.
+  <Expandable title="product fields" defaultOpen>
+    <ParamField body="sku_code" type="string" required>
+      Your unique product code, 3–100 characters.
+    </ParamField>
+    <ParamField body="sku_name" type="string" required>
+      Product name, 3–200 characters.
+    </ParamField>
+    <ParamField body="sku_description" type="string" required>
+      Product description, 3–1000 characters.
+    </ParamField>
+    <ParamField body="sku_image_url" type="string" required>
+      Image URL, 3–500 characters.
+    </ParamField>
+    <ParamField body="price" type="number">
+      Product price.
+    </ParamField>
+    <ParamField body="merchant_promotional_price" type="number | null">
+      Price after promotion. Leave it out or send `null` when there is no promotion.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<Warning>
+  The response is always HTTP `200`, with one result per product. Check each `message`: one product can fail while others succeed.
+</Warning>
+
+<ResponseField name="response" type="object[]">
+  <Expandable title="result fields" defaultOpen>
+    <ResponseField name="sku_code" type="string">The product code you sent.</ResponseField>
+    <ResponseField name="message" type="string">
+      `SKU code created successfully.`, `SKU code already exists.`, or a validation error.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```json Request
+{
+  "products": [
+    {
+      "sku_code": "TSHIRT-BLK-XL",
+      "sku_name": "Black T-Shirt XL",
+      "sku_description": "100% cotton oversized T-shirt",
+      "sku_image_url": "https://cdn.example.com/images/tshirt-blk-xl.jpg",
+      "price": 200,
+      "merchant_promotional_price": 150
+    }
+  ]
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "response": [
+    { "sku_code": "TSHIRT-BLK-XL", "message": "SKU code created successfully." },
+    { "sku_code": "TSHIRT-BLK-L", "message": "SKU code already exists." }
+  ]
+}
+```
+</ResponseExample>

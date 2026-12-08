@@ -1,0 +1,52 @@
+---
+title: "External API overview"
+sidebarTitle: "Overview"
+description: "Connect your own system to Flextock to create products, send orders, track them, create returns, sync stock and print shipping labels."
+icon: "plug"
+---
+
+Use the Flextock External API when your store is not on Shopify, Salla, Zid or WooCommerce, or when you want to connect your own system directly.
+
+## What you can do
+
+<CardGroup cols={2}>
+  <Card title="Products" icon="box" href="/external-integration/products/create-products">
+    Create, list and update your products (SKUs).
+  </Card>
+  <Card title="Orders" icon="cart-shopping" href="/external-integration/orders/create-order">
+    Create orders, track their status, get details and cancel them.
+  </Card>
+  <Card title="Returns" icon="rotate-left" href="/external-integration/returns/create-return-order">
+    Create a return for a delivered order.
+  </Card>
+  <Card title="Inventory" icon="warehouse" href="/external-integration/inventory/sync-inventory-levels">
+    Keep your storefront stock up to date.
+  </Card>
+  <Card title="Shipping labels" icon="print" href="/external-integration/shipping-labels/fetch-shipping-labels">
+    Download shipping labels (AWB) as one PDF.
+  </Card>
+  <Card title="Postman collection" icon="rocket" href="/external-integration/quickstart">
+    Test every endpoint in a few minutes.
+  </Card>
+</CardGroup>
+
+## Start here
+
+<Steps>
+  <Step title="Get what you need">
+    Your username, password, API key and the list of supported cities and areas. See [Before you start](/external-integration/before-you-start).
+  </Step>
+  <Step title="Learn the two order codes">
+    Every order has your code and a Flextock code. Each endpoint expects one of them. See [Two kinds of order code](/external-integration/order-codes).
+  </Step>
+  <Step title="Try it in Postman">
+    Import the collection and send your first request. See [Quickstart with Postman](/external-integration/quickstart).
+  </Step>
+  <Step title="Build your integration">
+    Follow the [recommended flow](/external-integration/recommended-flow) and the endpoint pages.
+  </Step>
+</Steps>
+
+<Note>
+  The API does not send updates to your system. To follow an order, call [Get order status](/external-integration/orders/get-order-status).
+</Note>

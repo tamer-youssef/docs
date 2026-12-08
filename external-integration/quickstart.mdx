@@ -1,0 +1,36 @@
+---
+title: "Quickstart with Postman"
+description: "Send your first request in a few minutes with the ready-made Postman collection."
+icon: "rocket"
+---
+
+The Postman collection has a ready-made request for every endpoint in this guide.
+
+<Card title="Download the Postman collection" icon="download" href="/external-integration/flextock-external-apis.postman_collection.json">
+  Flextock-External-APIs.postman_collection.json
+</Card>
+
+<Steps>
+  <Step title="Download the collection">
+    Click the card above and save the file.
+  </Step>
+  <Step title="Import it into Postman">
+    In Postman, click **Import** and select `Flextock-External-APIs.postman_collection.json`.
+  </Step>
+  <Step title="Fill in your details">
+    Open the collection, go to the **Variables** tab and fill in `username`, `password` and `api_key`. Save.
+  </Step>
+  <Step title="Get an access token">
+    Run **1. Authentication → Get Access Token**. The token is saved for you and used by every other request.
+  </Step>
+  <Step title="Pick a product">
+    Set `sku_code` to a product in your account, or create one with **Create Products**.
+  </Step>
+  <Step title="Create an order and copy its Flextock code">
+    After you create an order, copy its Flextock order code (for example `FTT-OT-80191WCQ7M`) into `flextock_order_code`. It is needed for order details, cancel, returns and shipping labels.
+  </Step>
+</Steps>
+
+<Tip>
+  Each request in Postman has a description with its required fields and possible responses. **Create Order** makes a new unique order code every time you send it, so you can test it again and again.
+</Tip>

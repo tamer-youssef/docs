@@ -1,0 +1,74 @@
+---
+title: "Fetch shipping labels"
+description: "Return the shipping labels (AWB) of up to 100 orders as one PDF."
+api: "POST https://api.flextock.com/external-integration/order-awb/"
+playground: "none"
+---
+
+<Info>
+  Available only for **delivery-only** and **shipment-only** accounts. Uses the **Flextock** order code. Limit: 10 requests per minute per IP address.
+</Info>
+
+## Body
+
+<ParamField body="orders" type="object[]" required>
+  1 to 100 entries. The same order cannot appear twice.
+  <Expandable title="order fields" defaultOpen>
+    <ParamField body="order_code" type="string" required>The Flextock order code, not your own order code.</ParamField>
+    <ParamField body="order_type" type="string" required>`outbound` or `exchange`.</ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+HTTP `200` returns a PDF file (`application/pdf`, named `awb-labels.pdf`) with the labels in the order you requested them. The orders are marked as printed.
+
+<Tip>In Postman, use **Send and Download**.</Tip>
+
+<Warning>
+  If any order cannot be found, no PDF is returned. You get HTTP `406` listing every problem.
+</Warning>
+
+## Errors
+
+| Status | Body | Cause |
+| --- | --- | --- |
+| `406` | `{"detail": "Please send a non-empty orders array."}` | |
+| `406` | `{"detail": "Maximum number of orders allowed is 100."}` | |
+| `406` | `{"detail": "Please send a valid order type: exchange or outbound."}` | |
+| `406` | `{"detail": "Duplicate order entry for order_code '...' and order_type '...'."}` | |
+| `406` | `{"detail": "AWB PDF is only available for delivery-only or shipment-only merchants."}` | Your account type does not support labels. |
+| `406` | `{"detail": "One or more orders could not be resolved.", "failed_orders": [...]}` | See the example. |
+| `429` | `{"detail": "Rate limit exceeded ...", "waiting_time": 30}` | Too many requests. |
+| `502` | `{"detail": "..."}` | The courier's label service is unavailable. Try again later. |
+| `500` | `{"detail": "Failed to mark orders as AWB printed."}` | Contact Flextock technical support. |
+
+<RequestExample>
+```json Request
+{
+  "orders": [
+    { "order_code": "FTT-OT-80191WCQ7M", "order_type": "outbound" },
+    { "order_code": "FTT-EX-1234ABCD", "order_type": "exchange" }
+  ]
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```text 200
+awb-labels.pdf (application/pdf)
+```
+
+```json 406
+{
+  "detail": "One or more orders could not be resolved.",
+  "failed_orders": [
+    {
+      "order_code": "FTT-OT-1",
+      "order_type": "outbound",
+      "reason": "No outbound order found for order_code 'FTT-OT-1'."
+    }
+  ]
+}
+```
+</ResponseExample>

@@ -1,0 +1,90 @@
+---
+title: "Get order status"
+description: "Return status and tracking data, looked up by your order code."
+api: "POST https://api.flextock.com/external-integration/order-status/"
+playground: "none"
+---
+
+<Info>
+  Uses **your** order code. Limit: 10 requests per minute per IP address.
+</Info>
+
+## Body
+
+Send one of these:
+
+<ParamField body="order_code" type="string">
+  One order: your order code.
+</ParamField>
+<ParamField body="order_code_array" type="string[]">
+  Up to 100 of your order codes.
+</ParamField>
+
+## Response: one order
+
+<ResponseField name="courier_name" type="string | null">Courier name. `null` until a courier is assigned.</ResponseField>
+<ResponseField name="order_status" type="string">See [Order statuses](/external-integration/reference/order-statuses).</ResponseField>
+<ResponseField name="order_sub_status" type="string | null">`null` when the status has no sub-status.</ResponseField>
+<ResponseField name="tracking_number" type="string | null">`null` until a courier is assigned.</ResponseField>
+<ResponseField name="tracking_url" type="string | null">`null` until a courier is assigned.</ResponseField>
+
+If the order is not found: HTTP `400` `{"message": "Error order code."}`.
+
+## Response: several orders
+
+<ResponseField name="successful_orders" type="object[]">
+  One object per order found, with `order_code` and the fields above.
+</ResponseField>
+<ResponseField name="unsuccessful_orders" type="string[]">
+  Codes that were not found.
+</ResponseField>
+
+<RequestExample>
+```json One order
+{ "order_code": "STORE-10045" }
+```
+
+```json Up to 100 orders
+{ "order_code_array": ["STORE-10045", "STORE-10046", "STORE-99999"] }
+```
+</RequestExample>
+
+<ResponseExample>
+```json One order
+{
+  "courier_name": "Flextock Express",
+  "order_status": "in transit",
+  "order_sub_status": "out for delivery",
+  "tracking_number": "FX123456789",
+  "tracking_url": "https://tracking.example.com/"
+}
+```
+
+```json Up to 100 orders
+{
+  "successful_orders": [
+    {
+      "order_code": "STORE-10045",
+      "courier_name": null,
+      "order_status": "on hold",
+      "order_sub_status": "pending confirmation",
+      "tracking_number": null,
+      "tracking_url": null
+    },
+    {
+      "order_code": "STORE-10046",
+      "courier_name": null,
+      "order_status": "ready",
+      "order_sub_status": null,
+      "tracking_number": null,
+      "tracking_url": null
+    }
+  ],
+  "unsuccessful_orders": ["STORE-99999"]
+}
+```
+
+```json 400
+{ "message": "Error order code." }
+```
+</ResponseExample>

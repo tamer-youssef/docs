@@ -1,0 +1,23 @@
+---
+title: "Order statuses"
+description: "Every value of order_status and order_sub_status in Get order status."
+icon: "list"
+---
+
+| Status | Sub-statuses | Meaning |
+| --- | --- | --- |
+| `on hold` | none, `duplicate`, `by ecommerce`, `by merchant`, `pending confirmation`, `inactive merchant`, `no answer`, `default hold`, `waiting for address`, `pick and choose review` | Paused until the reason in the sub-status is resolved. |
+| `pending` | none, `confirmed` | Received and waiting to be prepared. |
+| `ready` | none, `rescheduled` | Ready to be picked and packed. |
+| `processing` | none, `cancellation in progress`, `cancellation rejected`, `rescheduled` | Being picked and packed in the warehouse. |
+| `fulfilled` | none | Packed and handed to the courier. |
+| `pick up` | none | Waiting for the courier to collect it. |
+| `picked by driver` | none | Collected by the driver. |
+| `received at fc` | none | Received at the fulfilment center. |
+| `in transit` | `pending out for delivery`, `out for delivery`, `failed attempt`, `lost`, `damaged` | With the courier on the way to the customer. |
+| `returning` | `rto` | Not delivered. On its way back (return to origin). |
+| `delivered` | none | Delivered to the customer. |
+| `partially delivered` | none | The customer accepted only part of the order. |
+| `returned to origin` | `received`, `stocked`, `ready for return`, `received by driver`, `handed to merchant` | Back at the warehouse, or returned to you. |
+| `lost` | `by courier`, `by flextock` | Lost, and by whom. |
+| `canceled` | none | Cancelled. |

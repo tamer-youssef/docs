@@ -1,0 +1,44 @@
+---
+title: "Get order details"
+description: "Return the SKUs and items value of an order, looked up by the Flextock order code."
+api: "GET https://api.flextock.com/external-integration/order-details/"
+playground: "none"
+---
+
+<Info>
+  Uses the **Flextock** order code, not your own. See [Two kinds of order code](/external-integration/order-codes).
+</Info>
+
+## Query
+
+<ParamField query="order_code" type="string" required>
+  The Flextock order code, for example `FTT-OT-80191WCQ7M`.
+</ParamField>
+
+## Response
+
+<ResponseField name="order_code" type="string">The Flextock order code.</ResponseField>
+<ResponseField name="sku" type="string[]">The SKU codes in the order.</ResponseField>
+<ResponseField name="COD" type="number">Items value of the order.</ResponseField>
+
+If the order is not found: HTTP `404` `{"message": "Not a valid order code"}`.
+
+<RequestExample>
+```bash Request
+GET https://api.flextock.com/external-integration/order-details/?order_code=FTT-OT-80191WCQ7M
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "order_code": "FTT-OT-80191WCQ7M",
+  "sku": ["TSHIRT-BLK-XL", "TSHIRT-BLK-L"],
+  "COD": 100.0
+}
+```
+
+```json 404
+{ "message": "Not a valid order code" }
+```
+</ResponseExample>

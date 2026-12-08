@@ -1,0 +1,54 @@
+---
+title: "Update a product"
+description: "Update one product."
+api: "PATCH https://api.flextock.com/external-integration/update-product/"
+playground: "none"
+---
+
+<Note>
+  `sku_code`, `price`, `sku_name`, `sku_description` and `sku_image_url` are all required. Send the current value for any field you do not want to change.
+</Note>
+
+## Body
+
+<ParamField body="sku_code" type="string" required>The product to update.</ParamField>
+<ParamField body="price" type="number" required>Product price.</ParamField>
+<ParamField body="promotional_price" type="number | null">Price after promotion. `null` for no promotion.</ParamField>
+<ParamField body="sku_name" type="string" required>Product name.</ParamField>
+<ParamField body="sku_description" type="string" required>Product description.</ParamField>
+<ParamField body="sku_image_url" type="string" required>Image URL.</ParamField>
+
+## Responses
+
+| Status | Body |
+| --- | --- |
+| `200` | `{"message": "Done"}` |
+| `400` | `{"message": "Please add SKU Name"}` (or the name of another missing field) |
+| `404` | `{"message": "Product Not Found"}` |
+
+<RequestExample>
+```json Request
+{
+  "sku_code": "TSHIRT-BLK-XL",
+  "price": 180,
+  "promotional_price": 150,
+  "sku_name": "Black T-Shirt XL",
+  "sku_description": "100% cotton oversized T-shirt",
+  "sku_image_url": "https://cdn.example.com/images/tshirt-blk-xl.jpg"
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{ "message": "Done" }
+```
+
+```json 400
+{ "message": "Please add SKU Name" }
+```
+
+```json 404
+{ "message": "Product Not Found" }
+```
+</ResponseExample>

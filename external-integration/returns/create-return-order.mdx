@@ -1,0 +1,96 @@
+---
+title: "Create a return order"
+description: "Create a return for an order that is delivered, or fulfilled if you deliver it yourself."
+api: "POST https://api.flextock.com/external-integration/create-return-order/"
+playground: "none"
+---
+
+<Info>
+  Uses the **Flextock** order code of the original order. The order must be `delivered`, or `fulfilled` with `requires_self_delivery: true`.
+</Info>
+
+## Body
+
+<ParamField body="outbound_order_code" type="string" required>
+  The Flextock order code of the original order, in your account.
+</ParamField>
+<ParamField body="order_date" type="string" required>
+  Return date in your system, `YYYY-MM-DD`.
+</ParamField>
+<ParamField body="integration_source" type="string" required>
+  The name of your store or system.
+</ParamField>
+<ParamField body="customer_address" type="object" required>
+  Where the courier collects the return. Same fields and rules as in [Create an order](/external-integration/orders/create-order).
+</ParamField>
+<ParamField body="return_skus" type="object[]" required>
+  At least one item.
+  <Expandable title="return item fields">
+    <ParamField body="sku_code" type="string" required>A SKU in the original order, once only.</ParamField>
+    <ParamField body="quantity" type="integer" required>From 1 up to the original quantity.</ParamField>
+    <ParamField body="is_damaged" type="boolean" required>Whether the item is damaged.</ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="cash_returned" type="number" required>
+  Amount the courier pays back to the customer. `0` if refunded online. Not negative.
+</ParamField>
+<ParamField body="requires_self_delivery" type="boolean" default="false">
+  `true` if your own courier collects the return.
+</ParamField>
+<ParamField body="shipment_data" type="object">
+  Required for self delivery: `courier_name_code` and `tracking_number`, as in [Create an order](/external-integration/orders/create-order).
+</ParamField>
+
+## Responses
+
+<Note>Success returns HTTP `201`, not `200`.</Note>
+
+| Status | Body | Cause |
+| --- | --- | --- |
+| `201` | `{"message": "Return order created successfully."}` | |
+| `400` | `["outbound_order_code is required."]` | |
+| `400` | `["Invalid outbound order code"]` | No order with this Flextock code. |
+| `400` | `["Return creation is only allowed for delivered orders or fulfilled orders with self-delivery."]` | The order's status does not allow a return. |
+| `400` | `["return_skus cannot be empty."]` | |
+| `400` | `["SKU X does not exist."]` | The SKU is not in your account. |
+| `400` | `["SKU X does not exist in the outbound order."]` | |
+| `400` | `["SKU X quantity must be a positive integer."]` | |
+| `400` | `["SKU X quantity in return cannot exceed quantity in the outbound order. ..."]` | |
+| `400` | `["Duplicate SKU sku_code: X in the same return order."]` | |
+| `400` | `["cash_returned cannot be negative."]` | Also returned when it is not a number. |
+| `403` | `{"detail": "Outbound order does not belong to the merchant"}` | The order is in another account. |
+| `406` | `{"detail": "Tracking number is required for self-delivery orders."}` | Self delivery without `shipment_data`. |
+
+<RequestExample>
+```json Request
+{
+  "outbound_order_code": "FTT-OT-80191WCQ7M",
+  "order_date": "2026-12-08",
+  "integration_source": "my-store",
+  "customer_address": {
+    "first_name": "Muhammad",
+    "last_name": "Ashraf",
+    "phone_number": "01236547854",
+    "country": "Egypt",
+    "city": "Cairo",
+    "area": "Heliopolis",
+    "address_line1": "24 Mohamed Abd El Hady St."
+  },
+  "return_skus": [
+    { "sku_code": "TSHIRT-BLK-XL", "quantity": 1, "is_damaged": false }
+  ],
+  "cash_returned": 50,
+  "requires_self_delivery": false
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{ "message": "Return order created successfully." }
+```
+
+```json 403
+{ "detail": "Outbound order does not belong to the merchant" }
+```
+</ResponseExample>

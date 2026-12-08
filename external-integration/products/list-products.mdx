@@ -1,0 +1,55 @@
+---
+title: "List products"
+description: "Return all products in your account."
+api: "POST https://api.flextock.com/external-integration/list-products/"
+playground: "none"
+---
+
+Send an empty body: `{}`.
+
+<Tip>
+  `item_quantity` is the quantity on hand. For detailed stock, use [Sync inventory levels](/external-integration/inventory/sync-inventory-levels).
+</Tip>
+
+## Response
+
+An array with one object per product.
+
+<ResponseField name="sku_code" type="string">Your product code.</ResponseField>
+<ResponseField name="sku_name" type="string">Product name.</ResponseField>
+<ResponseField name="sku_description" type="string">Product description.</ResponseField>
+<ResponseField name="sku_image_url" type="string">Image URL.</ResponseField>
+<ResponseField name="item_quantity" type="string">Quantity on hand, as text.</ResponseField>
+<ResponseField name="sku_price" type="number">Product price.</ResponseField>
+<ResponseField name="sku_promotional_price" type="number | null">Price after promotion, or `null`.</ResponseField>
+
+<RequestExample>
+```json Request
+{}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "sku_code": "TSHIRT-BLK-XL",
+    "sku_name": "Black T-Shirt XL",
+    "sku_description": "100% cotton oversized T-shirt",
+    "sku_image_url": "https://cdn.example.com/images/tshirt-blk-xl.jpg",
+    "item_quantity": "12",
+    "sku_price": 200,
+    "sku_promotional_price": 150
+  },
+  {
+    "sku_code": "SHIRT-WHT-M",
+    "sku_name": "White Shirt M",
+    "sku_description": "Linen shirt",
+    "sku_image_url": "https://cdn.example.com/images/shirt-wht-m.jpg",
+    "item_quantity": "0",
+    "sku_price": 180,
+    "sku_promotional_price": null
+  }
+]
+```
+</ResponseExample>

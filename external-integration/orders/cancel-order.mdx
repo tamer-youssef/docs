@@ -1,0 +1,50 @@
+---
+title: "Cancel an order"
+description: "Cancel one order, looked up by the Flextock order code."
+api: "POST https://api.flextock.com/external-integration/cancel-order/"
+playground: "none"
+---
+
+<Info>
+  Uses the **Flextock** order code, not your own. See [Two kinds of order code](/external-integration/order-codes).
+</Info>
+
+## Body
+
+<ParamField body="order_code" type="string" required>The Flextock order code.</ParamField>
+<ParamField body="order_type" type="string" required>`outbound`, `return` or `exchange`.</ParamField>
+
+## When you can cancel
+
+An outbound order can be cancelled while it is **on hold**, **pending** or **ready**, and in most cases while **processing**. Once it has left the warehouse it cannot be cancelled.
+
+## Responses
+
+| Status | Body | Meaning |
+| --- | --- | --- |
+| `200` | `{"message": "Order cancelled successfully"}` | The order is cancelled. |
+| `200` | `{"message": "Order cancellation is in progress"}` | The warehouse was processing it and is stopping it. Check the status later. |
+| `404` | `{"detail": "..."}` | No order with this code in your account. |
+| `406` | `{"detail": "Order code is empty!"}` | `order_code` is missing. |
+| `406` | `{"detail": "Order type is empty!"}` | `order_type` is missing. |
+| `406` | `{"detail": "Please send a valid cancelled order type: outbound, exchange, or return."}` | Invalid `order_type`. |
+| `406` | `{"detail": "Order cannot be in cancelled in status ..."}` | The order's status no longer allows cancellation. |
+
+<RequestExample>
+```json Request
+{
+  "order_code": "FTT-OT-80191WCQ7M",
+  "order_type": "outbound"
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 cancelled
+{ "message": "Order cancelled successfully" }
+```
+
+```json 200 in progress
+{ "message": "Order cancellation is in progress" }
+```
+</ResponseExample>

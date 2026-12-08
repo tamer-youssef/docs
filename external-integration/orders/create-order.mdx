@@ -1,0 +1,195 @@
+---
+title: "Create an order"
+description: "Create one outbound order to ship to your customer."
+api: "POST https://api.flextock.com/external-integration/create-order/"
+playground: "none"
+---
+
+<Info>
+  One order per request. `order_code` is **your** reference. Flextock gives the order its own code (for example `FTT-OT-80191WCQ7M`). See [Two kinds of order code](/external-integration/order-codes).
+</Info>
+
+## Order fields
+
+<ParamField body="order_code" type="string" required>
+  Your own unique reference. It cannot be reused.
+</ParamField>
+<ParamField body="order_date" type="string" required>
+  Order date in your system, `YYYY-MM-DD`. For reference only.
+</ParamField>
+<ParamField body="order_currency" type="string" required>
+  Currency code, for example `EGP`, `SAR`.
+</ParamField>
+<ParamField body="shipping_fees" type="number" required>
+  Shipping fees charged to the customer.
+</ParamField>
+<ParamField body="is_free_shipping" type="boolean" default="false">
+  Whether shipping is free.
+</ParamField>
+<ParamField body="is_gift_order" type="boolean" default="false">
+  Whether the order is a gift.
+</ParamField>
+<ParamField body="integration_source" type="string" required>
+  The name of your store or system.
+</ParamField>
+<ParamField body="vendor_name" type="string">
+  Store or vendor name.
+</ParamField>
+<ParamField body="allow_package_open" type="boolean | null">
+  Whether the customer may open the package when the courier arrives. Leave it out to use your account setting. Put it at the top level of the order, not inside `shipment_data`.
+</ParamField>
+<ParamField body="customer_address" type="object" required>
+  Where to deliver the order.
+  <Expandable title="customer_address fields">
+    <ParamField body="first_name" type="string">Customer first name. Send `first_name`, `last_name` or both.</ParamField>
+    <ParamField body="last_name" type="string">Customer last name.</ParamField>
+    <ParamField body="phone_number" type="string" required>Customer phone number.</ParamField>
+    <ParamField body="country" type="string" required>For example `Egypt`.</ParamField>
+    <ParamField body="city" type="string" required>A supported city name.</ParamField>
+    <ParamField body="area" type="string" required>A supported area of that city.</ParamField>
+    <ParamField body="address_line1" type="string" required>Street address.</ParamField>
+    <ParamField body="address_line2" type="string">More address details.</ParamField>
+    <ParamField body="building_no" type="string">Building number.</ParamField>
+    <ParamField body="floor_no" type="string">Floor number.</ParamField>
+    <ParamField body="apartment_no" type="string">Apartment number.</ParamField>
+    <ParamField body="secondary_phone_number" type="string">Second phone number.</ParamField>
+    <ParamField body="is_work_address" type="boolean">Whether this is a work address.</ParamField>
+    <ParamField body="note" type="string">Delivery note for the courier.</ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="line_items" type="object[]" required>
+  At least one item.
+  <Expandable title="line item fields">
+    <ParamField body="sku_code" type="string" required>A product in your account. Each SKU only once per order.</ParamField>
+    <ParamField body="quantity" type="integer" required>Greater than 0. Send a number, not text.</ParamField>
+    <ParamField body="sku_price" type="number" required>Unit price.</ParamField>
+    <ParamField body="sku_promotional_price" type="number | null">
+      Unit price after promotion. Send `null` for no promotion. Any number, even `0`, is used as the promotional price.
+    </ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="extra_fees" type="object[]">
+  Fees other than items and shipping, for example a COD fee. Each has `name` and `value`.
+</ParamField>
+<ParamField body="discounts_data" type="object[]">
+  Each has `value`, `discount_type` (`fixed` or `percentage`) and `discount_code`.
+</ParamField>
+<ParamField body="payment_data" type="object[]" required>
+  How the order is paid. An order can have several payment lines, for example part prepaid and the rest cash on delivery.
+  <Expandable title="payment fields">
+    <ParamField body="value" type="number" required>Amount paid, or to collect, with this method.</ParamField>
+    <ParamField body="payment_type" type="string" required>`cash_on_delivery` or `prepaid`.</ParamField>
+    <ParamField body="payment_method" type="string">Required for `prepaid`. For example `credit card`, `wallet`.</ParamField>
+    <ParamField body="payment_reference" type="string">Required for `prepaid`. The payment transaction reference.</ParamField>
+    <ParamField body="payment_timestamp" type="string">
+      For example `2026-12-08 13:46:14.000 +0200` or ISO 8601. Defaults to the time of the request.
+    </ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="requires_self_delivery" type="boolean" default="false">
+  `true` if you deliver with your own courier. By default Flextock delivers.
+</ParamField>
+<ParamField body="shipment_data" type="object">
+  Required when `requires_self_delivery` is `true`.
+  <Expandable title="shipment_data fields">
+    <ParamField body="courier_name_code" type="string" required>Your courier's code exactly as set up in Flextock. Case-sensitive.</ParamField>
+    <ParamField body="tracking_number" type="string" required>English letters and digits only.</ParamField>
+  </Expandable>
+</ParamField>
+
+## Responses
+
+| Status | Body | Cause |
+| --- | --- | --- |
+| `200` | `{"message": "Order created successfully."}` | |
+| `400` | `["Order code: STORE-10045 already exists."]` | `order_code` was used before. |
+| `400` | `["Line items cannot be empty."]` | No `line_items`. |
+| `400` | `["SKU code cannot be empty."]` | A line item has no `sku_code`. |
+| `400` | `["SKU X not exists."]` | The SKU is not in your account. |
+| `400` | `["SKU X quantity should be greater than 0."]` | Quantity is 0 or negative. |
+| `400` | `["Duplicate SKU sku_code: X in the same order."]` | The same SKU appears twice. |
+| `400` | `["Phone number is required for customer_address"]` | A required address field is missing. The message names it. |
+| `400` | `{"allow_package_open": ["Must be true, false or null."]}` | Invalid `allow_package_open`. |
+| `400` | `{"message": "Error in order creation.", "error": "..."}` | Other problems, for example an unsupported city or area. |
+| `406` | `{"detail": "Tracking number is required for self-delivery orders."}` | Self delivery without `shipment_data`, `courier_name_code` or `tracking_number`. |
+
+<RequestExample>
+```json Cash on delivery
+{
+  "order_code": "STORE-10045",
+  "order_date": "2026-12-08",
+  "order_currency": "EGP",
+  "shipping_fees": 30,
+  "is_free_shipping": false,
+  "is_gift_order": false,
+  "integration_source": "my-store",
+  "vendor_name": "my-store",
+  "allow_package_open": true,
+  "customer_address": {
+    "first_name": "Muhammad",
+    "last_name": "Ashraf",
+    "phone_number": "01236547854",
+    "secondary_phone_number": "01236547855",
+    "country": "Egypt",
+    "city": "Cairo",
+    "area": "Heliopolis",
+    "address_line1": "24 Mohamed Abd El Hady St.",
+    "address_line2": "Next to the pharmacy",
+    "building_no": "5",
+    "floor_no": "2",
+    "apartment_no": "1",
+    "is_work_address": false,
+    "note": "Deliver after 2:00 PM"
+  },
+  "line_items": [
+    { "sku_code": "TSHIRT-BLK-XL", "quantity": 2, "sku_price": 100, "sku_promotional_price": 80 }
+  ],
+  "extra_fees": [
+    { "name": "COD Fees", "value": 10 }
+  ],
+  "discounts_data": [
+    { "value": 10, "discount_type": "fixed", "discount_code": "WELCOME10" }
+  ],
+  "payment_data": [
+    { "value": 190, "payment_type": "cash_on_delivery", "payment_timestamp": "2026-12-08 13:46:14.000 +0200" }
+  ]
+}
+```
+
+```json Prepaid, own courier
+{
+  "payment_data": [
+    {
+      "value": 190,
+      "payment_type": "prepaid",
+      "payment_method": "credit card",
+      "payment_reference": "TXN-XYZ-123",
+      "payment_timestamp": "2026-12-08 13:46:14.000 +0200"
+    }
+  ],
+  "requires_self_delivery": true,
+  "shipment_data": {
+    "courier_name_code": "ARKZ",
+    "tracking_number": "1234567"
+  }
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{ "message": "Order created successfully." }
+```
+
+```json 400
+["Order code: STORE-10045 already exists."]
+```
+
+```json 406
+{ "detail": "Tracking number is required for self-delivery orders." }
+```
+</ResponseExample>
+
+<Note>
+  The **Prepaid, own courier** example shows only the parts that differ from the cash on delivery example.
+</Note>

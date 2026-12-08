@@ -1,0 +1,21 @@
+---
+title: "Error responses"
+description: "HTTP status codes the API returns and what to do about each."
+icon: "triangle-exclamation"
+---
+
+| Status | Meaning | Example body |
+| --- | --- | --- |
+| `400` | A field is missing or invalid. Fix the request and send it again. | `["Line items cannot be empty."]` or `{"message": "...", "error": "..."}` |
+| `401` | The access token is missing, invalid or expired. Get a new token. | `{"detail": "Authentication credentials were not provided."}` |
+| `403` | Your account cannot use this endpoint, or the order belongs to another account. | `{"detail": "You do not have permission to perform this action."}` |
+| `404` | The order or product is not in your account. | `{"detail": "..."}` |
+| `406` | The request cannot be accepted, for example the order can no longer be cancelled. | `{"detail": "..."}` |
+| `429` | Too many requests. Wait `waiting_time` seconds. | `{"detail": "Rate limit exceeded please try again in 45 seconds", "waiting_time": 45}` |
+| `500` | Unexpected Flextock error. Contact Flextock technical support. | |
+
+<Tip>
+  On `401`, use [Refresh the access token](/external-integration/authentication#refresh-the-access-token). If that fails too, get a new token.
+</Tip>
+
+Each endpoint page lists its own error messages.

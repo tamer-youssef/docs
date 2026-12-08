@@ -1,0 +1,63 @@
+---
+title: "Authentication"
+description: "Exchange your username, password and API key for an access token, then send that token on every other request."
+icon: "key"
+---
+
+<Warning>
+  The API key is **not** the bearer token. Send it in the `key` field below. The response gives you the token.
+</Warning>
+
+## Get an access token
+
+`POST https://api.flextock.com/base/auth/`
+
+<ParamField body="username" type="string" required>
+  Your Flextock username.
+</ParamField>
+<ParamField body="password" type="string" required>
+  Your Flextock password.
+</ParamField>
+<ParamField body="key" type="string" required>
+  Your API key, provided by Flextock.
+</ParamField>
+
+<CodeGroup>
+```json Request
+{
+  "username": "your-username",
+  "password": "your-password",
+  "key": "your-api-key"
+}
+```
+
+```json Response 200
+{
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+}
+```
+</CodeGroup>
+
+<ResponseField name="access" type="string">
+  Send as `Authorization: Bearer <access>` on every other request.
+</ResponseField>
+<ResponseField name="refresh" type="string">
+  Use it to get a new access token when you receive HTTP `401`.
+</ResponseField>
+
+## Refresh the access token
+
+`POST https://api.flextock.com/base/auth/refresh/`
+
+<ParamField body="refresh" type="string" required>
+  The refresh token from Get an access token.
+</ParamField>
+
+```json Request
+{
+  "refresh": "<refresh token>"
+}
+```
+
+Returns a new access token. If the refresh token has also expired, call [Get an access token](#get-an-access-token) again.

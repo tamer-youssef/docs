@@ -1,0 +1,33 @@
+---
+title: "Before you start"
+description: "What you need, the base URL and the headers for every request."
+icon: "list-check"
+---
+
+## What you need
+
+| Item | Where to get it |
+| --- | --- |
+| Your Flextock username and password | Your Flextock merchant account |
+| Your API key | Provided by Flextock |
+| The list of supported cities and areas | Your Flextock account manager. Orders with an unknown city or area are rejected. |
+| Your courier codes | Only if you deliver orders with your own courier |
+
+## Base URL and headers
+
+| Item | Value |
+| --- | --- |
+| Base URL | `https://api.flextock.com` |
+| Content type | `Content-Type: application/json` on every request with a body |
+| Authorization | `Authorization: Bearer <access token>` on every request except authentication |
+
+See [Authentication](/external-integration/authentication) to get the access token.
+
+## Limits
+
+- [Create order](/external-integration/orders/create-order) creates **one order per request**.
+- [Get order status](/external-integration/orders/get-order-status), [Sync inventory levels](/external-integration/inventory/sync-inventory-levels) and [Fetch shipping labels](/external-integration/shipping-labels/fetch-shipping-labels) allow **10 requests per minute per IP address**. Above that you get HTTP `429` with the seconds to wait.
+
+<Tip>
+  Read [Two kinds of order code](/external-integration/order-codes) before you build anything. Using the wrong code is the most common integration mistake.
+</Tip>

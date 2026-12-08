@@ -1,0 +1,103 @@
+---
+title: "Sync inventory levels"
+description: "Return sellable and damaged stock per SKU, to keep your storefront stock up to date."
+api: "POST https://api.flextock.com/external-integration/inventory-levels/"
+playground: "none"
+---
+
+<Info>Limit: 10 requests per minute per IP address.</Info>
+
+## Two modes
+
+<Tabs>
+  <Tab title="Changes (regular syncing)">
+    Send `skus: null`. You get the SKUs whose stock changed since you last received them, oldest first.
+
+    ```json
+    { "skus": null, "limit": 500 }
+    ```
+
+    `limit` is 1–500, default 500. Keep calling while `meta.remaining_unsynced_count` is above 0.
+  </Tab>
+  <Tab title="Lookup">
+    Send a list of SKU codes. You get their current stock. `limit` is ignored.
+
+    ```json
+    { "skus": ["TSHIRT-BLK-XL", "TSHIRT-BLK-L"] }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Each SKU in a response is marked as synced. In Changes mode it is not returned again until its stock changes, so **save every response before the next call**.
+</Warning>
+
+## Body
+
+<ParamField body="skus" type="string[] | null" required>
+  `null` for Changes mode, or a list of SKU codes for Lookup mode.
+</ParamField>
+<ParamField body="limit" type="integer" default="500">
+  Changes mode only. 1–500.
+</ParamField>
+
+## Response
+
+<ResponseField name="skus" type="object[]">
+  <Expandable title="SKU fields" defaultOpen>
+    <ResponseField name="sku_code" type="string">The SKU code.</ResponseField>
+    <ResponseField name="sellable.total_quantity" type="integer">Sellable quantity on hand in the warehouse.</ResponseField>
+    <ResponseField name="sellable.on_ground_quantity" type="integer">Sellable quantity available for new orders.</ResponseField>
+    <ResponseField name="sellable.reserved_quantity" type="integer">Quantity reserved for open orders.</ResponseField>
+    <ResponseField name="non_sellable.total_quantity" type="integer">Sum of the damaged quantities.</ResponseField>
+    <ResponseField name="non_sellable.damaged" type="object">Damaged quantity by reason: `used`, `repackage`, `missing_part`, `scrap`.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="not_found_skus" type="string[]">Lookup mode: codes you sent that are not in your account.</ResponseField>
+<ResponseField name="meta.returned_count" type="integer">Number of SKUs in this response.</ResponseField>
+<ResponseField name="meta.remaining_unsynced_count" type="integer">Changes mode: changed SKUs still waiting. Keep calling while it is above 0.</ResponseField>
+
+## Errors
+
+| Status | Body | Cause |
+| --- | --- | --- |
+| `400` | `["Please send skus as an array"]` | `skus` is not a list or `null`. |
+| `400` | `["Maximum number of SKUs allowed is 500"]` | `limit` is above 500. |
+| `400` | `["limit must be at least 1"]` | `limit` is 0, negative or not a number. |
+| `429` | `{"detail": "Rate limit exceeded please try again in 45 seconds", "waiting_time": 45}` | Too many requests. |
+
+<RequestExample>
+```json Changes
+{ "skus": null, "limit": 500 }
+```
+
+```json Lookup
+{ "skus": ["TSHIRT-BLK-XL", "TSHIRT-BLK-L"] }
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "skus": [
+    {
+      "sku_code": "TSHIRT-BLK-XL",
+      "sellable": {
+        "total_quantity": 55,
+        "on_ground_quantity": 50,
+        "reserved_quantity": 5
+      },
+      "non_sellable": {
+        "total_quantity": 3,
+        "damaged": { "used": 1, "repackage": 1, "missing_part": 0, "scrap": 1 }
+      }
+    }
+  ],
+  "not_found_skus": [],
+  "meta": {
+    "returned_count": 1,
+    "remaining_unsynced_count": 25
+  }
+}
+```
+</ResponseExample>

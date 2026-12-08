@@ -1,0 +1,16 @@
+---
+title: "Two kinds of order code"
+description: "Every order has your code and a Flextock code. Each endpoint expects one of them."
+icon: "hashtag"
+---
+
+<Warning>
+  Using the wrong order code is the most common integration mistake.
+</Warning>
+
+| Code | Who sets it | Example | Used by |
+| --- | --- | --- | --- |
+| **Your order code** | You, when you create the order | `STORE-10045` | [Create order](/external-integration/orders/create-order), [Get order status](/external-integration/orders/get-order-status) |
+| **Flextock order code** | Flextock, after the order is created | `FTT-OT-80191WCQ7M` | [Get order details](/external-integration/orders/get-order-details), [Cancel order](/external-integration/orders/cancel-order), [Create return order](/external-integration/returns/create-return-order), [Fetch shipping labels](/external-integration/shipping-labels/fetch-shipping-labels) |
+
+You can find the Flextock order code on the order in the Flextock merchant portal.

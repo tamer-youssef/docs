@@ -17,7 +17,7 @@
   },
   "integrations": {
     "mixpanel": {
-        "projectToken": "a9b3a9246156db2af7c03b384cc313bb"
+      "projectToken": "a9b3a9246156db2af7c03b384cc313bb"
     }
   },
   "favicon": "/favicon.ico",
@@ -25,51 +25,115 @@
     "languages": [
       {
         "language": "en",
-        "groups": [
+        "tabs": [
           {
-            "group": "Getting Started",
-            "pages": [
-              "introduction",
-              "getting-started"
+            "tab": "Help Center",
+            "groups": [
+              {
+                "group": "Getting Started",
+                "pages": [
+                  "introduction",
+                  "getting-started"
+                ]
+              },
+              {
+                "group": "Products",
+                "pages": [
+                  "products/add-products",
+                  "products/send-products"
+                ]
+              },
+              {
+                "group": "Orders",
+                "pages": [
+                  "orders/create-an-order"
+                ]
+              },
+              {
+                "group": "Billing & Payments",
+                "pages": [
+                  "billing-and-payments/understanding-invoices"
+                ]
+              },
+              {
+                "group": "User Management",
+                "pages": [
+                  "user-management/add-a-team-member",
+                  "user-management/manage-roles"
+                ]
+              },
+              {
+                "group": "Integrations",
+                "pages": [
+                  "integrations/shopify",
+                  "integrations/woocommerce"
+                ]
+              },
+              {
+                "group": "Glossary",
+                "pages": [
+                  "glossary/SKU"
+                ]
+              }
             ]
           },
           {
-            "group": "Products",
-            "pages": [
-              "products/add-products",
-              "products/send-products"
-            ]
-          },
-          {
-            "group": "Orders",
-            "pages": [
-              "orders/create-an-order"
-            ]
-          },
-          {
-            "group": "Billing & Payments",
-            "pages": [
-              "billing-and-payments/understanding-invoices"
-            ]
-          },
-          {
-            "group": "User Management",
-            "pages": [
-              "user-management/add-a-team-member",
-              "user-management/manage-roles"
-            ]
-          },
-          {
-            "group": "Integrations",
-            "pages": [
-              "integrations/shopify",
-              "integrations/woocommerce"
-            ]
-          },
-          {
-            "group": "Glossary",
-            "pages": [
-              "glossary/SKU"
+            "tab": "External Integration",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "external-integration/overview",
+                  "external-integration/before-you-start",
+                  "external-integration/order-codes",
+                  "external-integration/quickstart",
+                  "external-integration/authentication",
+                  "external-integration/recommended-flow"
+                ]
+              },
+              {
+                "group": "Products",
+                "pages": [
+                  "external-integration/products/create-products",
+                  "external-integration/products/list-products",
+                  "external-integration/products/update-product"
+                ]
+              },
+              {
+                "group": "Orders",
+                "pages": [
+                  "external-integration/orders/create-order",
+                  "external-integration/orders/get-order-status",
+                  "external-integration/orders/get-order-details",
+                  "external-integration/orders/cancel-order"
+                ]
+              },
+              {
+                "group": "Returns",
+                "pages": [
+                  "external-integration/returns/create-return-order"
+                ]
+              },
+              {
+                "group": "Inventory",
+                "pages": [
+                  "external-integration/inventory/sync-inventory-levels"
+                ]
+              },
+              {
+                "group": "Shipping labels",
+                "pages": [
+                  "external-integration/shipping-labels/fetch-shipping-labels"
+                ]
+              },
+              {
+                "group": "Reference",
+                "pages": [
+                  "external-integration/reference/errors",
+                  "external-integration/reference/order-statuses",
+                  "external-integration/reference/changelog"
+                ]
+              }
             ]
           }
         ]

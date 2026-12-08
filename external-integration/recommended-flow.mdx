@@ -1,0 +1,26 @@
+---
+title: "Recommended flow"
+description: "The order to call the endpoints in when you build your integration."
+icon: "diagram-project"
+---
+
+<Steps>
+  <Step title="Authenticate">
+    Get an access token with [Authentication](/external-integration/authentication). Refresh it when you get `401`.
+  </Step>
+  <Step title="Add your products">
+    Create your SKUs with [Create products](/external-integration/products/create-products). Every order line must use a SKU that exists in your account.
+  </Step>
+  <Step title="Send orders">
+    Send each order with [Create order](/external-integration/orders/create-order), using your own unique `order_code`.
+  </Step>
+  <Step title="Track orders">
+    Check status with [Get order status](/external-integration/orders/get-order-status), up to 100 orders per call and 10 calls per minute.
+  </Step>
+  <Step title="Cancel or return when needed">
+    Use [Cancel order](/external-integration/orders/cancel-order) or [Create return order](/external-integration/returns/create-return-order) with the **Flextock** order code.
+  </Step>
+  <Step title="Keep stock in sync">
+    Call [Sync inventory levels](/external-integration/inventory/sync-inventory-levels) in Changes mode on a schedule.
+  </Step>
+</Steps>
